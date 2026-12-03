@@ -14,8 +14,8 @@ def pst(p,s):
  r,f=s>>2,(s&3)<<1|(s>>2)&1
  if p==1:return ADV[r]+(5 if 2<=f<=5 else -2 if f in(0,7)else 0)
  if p==3:return ADV[7-r]+(5 if 2<=f<=5 else -2 if f in(0,7)else 0)
- return (min(r,7-r)+min(f,7-f))*3
-VAL=(0,100,290,100,290)
+ return (min(r,7-r)+min(f,7-f))*4
+VAL=(0,100,310,100,310)
 def ev(b):
  t=0
  for s in range(32):
@@ -57,7 +57,7 @@ def mk(b,mv):
  return tk
 def um(b,mv,tk):
  path,cap,cr=mv;f=path[0];t=path[-1];p=b[t]
- b[f]=p-1 if cr else p;b[t]=0
+ b[t]=0;b[f]=p-1 if cr else p
  for i,c in enumerate(cap):b[c]=tk[i]
 N=[0];BUD=3200;TT={}
 class TO(Exception):pass
@@ -81,7 +81,7 @@ def sr(b,side,depth,a,be,ply,q):
  if q>=40:return 0
  N[0]+=1
  if N[0]>BUD:raise TO
- if depth<=0:return qs(b,side,a,be,ply,q,8)
+ if depth<=0:return qs(b,side,a,be,ply,q,12)
  key=(bytes(b),side,q if q>24 else 0)
  hit=TT.get(key)
  tm=None
@@ -106,8 +106,11 @@ def sr(b,side,depth,a,be,ply,q):
  return best
 NM={s:"abcdefgh"[(s&3)<<1|(s>>2)&1]+str((s>>2)+1)for s in range(32)}
 def choose(text):
+ global BUD
  sq,sd,q=text.split();b=[{".":0,"b":1,"B":2,"w":3,"W":4}[c]for c in sq]
  side=0 if sd=="b"else 1;q=int(q)
+ n=sum(1 for x in b if x)
+ BUD=3200 if n>12 else 6000 if n>6 else 9500
  mv,cap=gen(b,side)
  if len(mv)==1:return "".join(NM[s]for s in mv[0][0])
  TT.clear();N[0]=0;best=mv[0]
